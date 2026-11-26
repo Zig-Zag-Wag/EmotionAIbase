@@ -1,0 +1,374 @@
+{
+  "current_stage": 9,
+  "current_stage_name": "编码（底座版 M8–M9）",
+  "current_module": "Code",
+  "status": "in_progress",
+  "breakpoint_snapshot": "v1.0-M4M7-2026-11-27",
+  "git_publish_task": {
+    "status": "PENDING_STAGE9",
+    "remote": "https://github.com/Zig-Zag-Wag/EmotionAIbase",
+    "scope": "整个 D:\\Projects\\Uname3 目录",
+    "branch": "main",
+    "method": "git init → commit → git push -u origin main（远端为空/新建，首推）",
+    "excludes": ["build/", ".dart_tool/", "*.tab", "其他临时产物"],
+    "trigger": "阶段9（M8–M9）完成并返回后立即执行"
+  },
+  "completed_stages": [1, 2, 3, 4, 5, 6],
+  "stage4_output": "report/ARCHITECTURE.md (底座版)",
+  "stage5_output": "report/UIUX.md (底座版)",
+  "stage6_output": "flutter_project/packages/foundation + 参考App壳 (snapshot: v1.0-M1M2-2026-11-26)",
+  "stage1_output": "report/BRD.md (v2.0 底座版)",
+  "stage2_output": "report/MRD.md (v2, 历史归档)",
+  "stage3_output": "report/PRD.md (v2.0 底座版)",
+  "brd_authorized": true,
+  "completed_stages": [],
+  "breakpoint_snapshot": null,
+  "status": "in_progress",
+  "pause_after_stage": 3,
+  "pause_after_stage_note": "用户指令：阶段3 PRD 完成后立即暂停，用户还有补充；不得自行进入阶段4（架构/技术调研）",
+  "g1_gate": {
+    "status": "CONDITIONAL_GO",
+    "score": "56/100",
+    "confidence": "中",
+    "verification_actions": ["落地页≥50邮箱+≥15人愿填Key", "Gemini Live 裸Key直连技术尖刺（首响<1.5s、可打断、无不可控泄露面）"],
+    "note": "不直接进 L2；须完成用户≥10轮30问确认并视验证动作结果再定"
+  },
+  "last_updated": "2026-11-26",
+  "decisions": [
+    {
+      "topic": "产品形态",
+      "decision": "Flutter 移动 App，Android 先发",
+      "detail": "沿用 Flutter 架构/编码/QA 流水线；iOS 后续。",
+      "stage": 0
+    },
+    {
+      "topic": "语音链路",
+      "decision": "级联 ASR→LLM→TTS 与端到端实时语音可切换",
+      "detail": "统一事件抽象 + CascadeTransport / RealtimeTransport 双实现；端到端供应商由市场调研裁决。",
+      "stage": 0
+    },
+    {
+      "topic": "Prompt/Workflow 形态",
+      "decision": "预设模板 + 参数配置",
+      "detail": "非可视化编辑器、非 DSL；用户改 system prompt、音色、语言、温度、轮次、工具开关等参数。",
+      "stage": 0
+    },
+    {
+      "topic": "目标用户",
+      "decision": "三层：普通用户起步 → 开发者 → 企业",
+      "detail": "MVP 面向普通用户，后续扩展到开发者调试与企业/客服场景。",
+      "stage": 0
+    },
+    {
+      "topic": "凭据与商业模式",
+      "decision": "BYOK 用户自填，无自建后端",
+      "detail": "用户自填 LLM/ASR/TTS/实时语音各家 Key，App 不托管、无后端。",
+      "stage": 0
+    },
+    {
+      "topic": "技术基线",
+      "decision": "沿用旧基线",
+      "detail": "com.zizworks.* 前缀、Flutter 3.44.9、依赖白名单+授权例外机制。",
+      "stage": 0
+    },
+    {
+      "topic": "门控要求",
+      "decision": "先做市场调研，再做至少10轮30问交互确认",
+      "detail": "用户要求：调研返回后必须与用户交互确认，至少 10 轮、共 30 个问题（每轮≤3问），全部确认后才进 BRD。",
+      "stage": 0,
+      "source": "用户明确要求"
+    },
+    {
+      "topic": "确认门 R1-Q1 核心目标",
+      "decision": "让语音对话像真人一样",
+      "detail": "用户从需求侧选定核心价值为自然、像真人的语音对话体验，而非多步任务执行或配置工具能力。",
+      "stage": 0,
+      "source": "交互确认第1轮"
+    },
+    {
+      "topic": "确认门 R1-Q2 优先场景",
+      "decision": "角色扮演/陪聊",
+      "detail": "用户选定优先使用场景为角色扮演与陪伴聊天，而非日常问答、任务执行或翻译学习。",
+      "stage": 0,
+      "source": "交互确认第1轮"
+    },
+    {
+      "topic": "确认门 R1-Q3 目标人群",
+      "decision": "渴望爱/缺爱的人",
+      "detail": "用户选定必须先打动的人群为情感上渴望爱、缺爱的人群；由此产品性质转向情感陪伴，需后续重点评估情感依赖与心理健康风险。",
+      "stage": 0,
+      "source": "交互确认第1轮"
+    },
+    {
+      "topic": "确认门 R2-Q1 关系定位",
+      "decision": "全部关系形态都要",
+      "detail": "虚拟恋人/伴侣、知心朋友/倾听者、理想家人/长辈、原创角色/偶像四种关系形态全部纳入；角色体系需支持多类型预设与自定义。",
+      "stage": 0,
+      "source": "交互确认第2轮"
+    },
+    {
+      "topic": "确认门 R2-Q2 情感价值",
+      "decision": "四类情感价值全要",
+      "detail": "被倾听与被理解、持续陪伴感、理想关系代入、缓解孤独/焦虑四类价值全部作为产品目标。",
+      "stage": 0,
+      "source": "交互确认第2轮"
+    },
+    {
+      "topic": "确认门 R2-Q3 健康边界",
+      "decision": "不设特别限制",
+      "detail": "用户明确选择不设情感依赖限制、不做未成年人排除与时长提醒；需在风险台账标注：商店政策/舆论/心理健康风险自担，后续合规阶段须复核。",
+      "stage": 0,
+      "source": "交互确认第2轮"
+    },
+    {
+      "topic": "确认门 R3-Q1 使用情境",
+      "decision": "沉浸式角色剧情",
+      "detail": "用户选定最主要使用场景为进入角色故事/关系剧情，强调连贯与代入，而非睡前陪伴或碎片闲聊。",
+      "stage": 0,
+      "source": "交互确认第3轮"
+    },
+    {
+      "topic": "确认门 R3-Q2 记忆需求",
+      "decision": "必须长期记忆",
+      "detail": "角色必须记住用户名字、喜好、过往对话与关系进展，越聊越懂我；长期记忆成为产品核心能力。",
+      "stage": 0,
+      "source": "交互确认第3轮"
+    },
+    {
+      "topic": "确认门 R3-Q3 差异化需求",
+      "decision": "深度角色与记忆",
+      "detail": "用户选定相对豆包/Character.AI/ChatGPT 的差异点是更自由的角色设定、关系演进与更懂用户的长期记忆，而非单纯语音拟真或私密性。",
+      "stage": 0,
+      "source": "交互确认第3轮"
+    },
+    {
+      "topic": "确认门 R4-Q1 角色供给",
+      "decision": "三者全要（社区后置）",
+      "detail": "官方预设角色 + 用户自建 + 社区分享全要；MVP 先做官方预设与自建，社区分享放后续版本。",
+      "stage": 0,
+      "source": "交互确认第4轮"
+    },
+    {
+      "topic": "确认门 R4-Q2 记忆呈现",
+      "decision": "可导出迁移",
+      "detail": "记忆需支持可查看、可编辑、可导出迁移（角色卡与记忆数据），便于备份与迁移。",
+      "stage": 0,
+      "source": "交互确认第4轮"
+    },
+    {
+      "topic": "确认门 R4-Q3 Key 门槛",
+      "decision": "不确定，需验证",
+      "detail": "目标用户对自填 API Key 的接受度尚未验证；列为 G1 验证动作（落地页/问卷测愿填 Key 比例），不能假定免费 BYOK 成立。",
+      "stage": 0,
+      "source": "交互确认第4轮"
+    },
+    {
+      "topic": "确认门 R5-Q1 人设要素",
+      "decision": "全都要",
+      "detail": "角色人设包含姓名、性格、口吻、背景故事、关系设定、目标与禁忌，全部可配置；由人设结构化生成 system prompt。",
+      "stage": 0,
+      "source": "交互确认第5轮"
+    },
+    {
+      "topic": "确认门 R5-Q2 角色声音",
+      "decision": "每角色专属声音",
+      "detail": "每个角色有独立音色/语气/情绪，切换角色即换声音，作为沉浸感核心。",
+      "stage": 0,
+      "source": "交互确认第5轮"
+    },
+    {
+      "topic": "确认门 R5-Q3 互动形式",
+      "decision": "全部都要",
+      "detail": "纯语音对话、剧情分支、角色主动发消息、多角色群聊全部纳入产品愿景；MVP 需强制排序取舍。",
+      "stage": 0,
+      "source": "交互确认第5轮"
+    },
+    {
+      "topic": "确认门 R6-Q1 记忆范围",
+      "decision": "全部都要",
+      "detail": "用户事实、关系状态、情绪偏好、互动历史、角色自身经历全部纳入长期记忆。",
+      "stage": 0,
+      "source": "交互确认第6轮"
+    },
+    {
+      "topic": "确认门 R6-Q2 记忆修正",
+      "decision": "角色自我修正",
+      "detail": "记忆错误或过时时由角色在对话中自然纠正，不做用户手动管理界面；接受可能记错的风险。",
+      "stage": 0,
+      "source": "交互确认第6轮"
+    },
+    {
+      "topic": "确认门 R6-Q3 剧情来源",
+      "decision": "全部都要",
+      "detail": "LLM 即兴生成、官方剧情大纲、用户自写大纲三种并存；MVP 需强制排序取舍。",
+      "stage": 0,
+      "source": "交互确认第6轮"
+    },
+    {
+      "topic": "确认门 R7-Q1 MVP 三项能力",
+      "decision": "语音对话 + 长期记忆 + 角色编辑器",
+      "detail": "强制取舍结果：MVP 交付语音对话、长期记忆、角色编辑器；每角色专属声音、剧情分支、主动消息、多角色群聊、社区分享放后续版本。",
+      "stage": 0,
+      "source": "交互确认第7轮"
+    },
+    {
+      "topic": "确认门 R7-Q2 首次体验",
+      "decision": "立即开聊",
+      "detail": "预置默认角色，打开即可说话，Key 配置与角色定制后置；降低首用门槛。",
+      "stage": 0,
+      "source": "交互确认第7轮"
+    },
+    {
+      "topic": "确认门 R7-Q3 隐私期望",
+      "decision": "不太关心",
+      "detail": "用户认为隐私只需基本告知，优先体验；但仍需满足 Google Play 最低隐私披露要求。",
+      "stage": 0,
+      "source": "交互确认第7轮"
+    },
+    {
+      "topic": "确认门 R8-Q1 内容尺度",
+      "decision": "完全不限制",
+      "detail": "用户选择不限制角色互动的亲密尺度，接受内容审核风险与 Google Play 下架可能；风险台账需标记为高危并 informs 上架策略。",
+      "stage": 0,
+      "source": "交互确认第8轮"
+    },
+    {
+      "topic": "确认门 R8-Q2 社区审核",
+      "decision": "举报后处理",
+      "detail": "社区角色分享采用先发后审、举报后处理；成本最低但合规风险高。",
+      "stage": 0,
+      "source": "交互确认第8轮"
+    },
+    {
+      "topic": "确认门 R8-Q3 Key 验证方式",
+      "decision": "直接 MVP 灰度",
+      "detail": "不做落地页/原型单独验证，直接通过 MVP 灰度观察真实填 Key 完成率与留存。",
+      "stage": 0,
+      "source": "交互确认第8轮"
+    },
+    {
+      "topic": "确认门 R9-Q1 市场语言",
+      "decision": "英文为主全球",
+      "detail": "目标市场为全球、英文优先；符合 Google Play 全球分发，中文作为次要语种后续扩展。",
+      "stage": 0,
+      "source": "交互确认第9轮"
+    },
+    {
+      "topic": "确认门 R9-Q2 成功指标",
+      "decision": "长期留存/回访",
+      "detail": "MVP 最核心成功指标为用户是否持续回来找角色，用于验证情感陪伴价值。",
+      "stage": 0,
+      "source": "交互确认第9轮"
+    },
+    {
+      "topic": "确认门 R9-Q3 未来变现",
+      "decision": "订阅解锁角色/记忆",
+      "detail": "MVP 免费 BYOK；未来变现方向暂定为订阅解锁更多角色、更大记忆容量与高级声音，需在后续 BRD 迭代中重新澄清。",
+      "stage": 0,
+      "source": "交互确认第9轮"
+    },
+    {
+      "topic": "确认门 R10-Q1 风险接受",
+      "decision": "接受全部风险",
+      "detail": "用户接受内容无限制、无情感依赖边界、社区举报后审核、裸 Key 直连等全部风险；写入风险台账，上架策略自担。",
+      "stage": 0,
+      "source": "交互确认第10轮"
+    },
+    {
+      "topic": "确认门 R10-Q2 G1 裁决",
+      "decision": "确认 Go，进 BRD",
+      "detail": "G1 调研 56/100 有条件 Go；用户以“直接 MVP 灰度”替代原验证动作，确认 Go 并进入 BRD。",
+      "stage": 0,
+      "source": "交互确认第10轮"
+    },
+    {
+      "topic": "确认门 R10-Q3 BRD 授权",
+      "decision": "需补充后才授权",
+      "detail": "用户暂不授权文档代理写 BRD，要求先补充遗漏内容；待用户列出补充项并确认后再派 BRD。",
+      "stage": 0,
+      "source": "交互确认第10轮"
+    },
+    {
+      "topic": "BRD 补充-订阅细节",
+      "decision": "灰度后开放订阅",
+      "detail": "MVP 免费 BYOK 验证留存；灰度达标后开放订阅，解锁更多角色、更大记忆容量与高级声音。",
+      "stage": 0,
+      "source": "商业与合规补充"
+    },
+    {
+      "topic": "BRD 补充-年龄分级",
+      "decision": "18+ 成人分级",
+      "detail": "Google Play 按 18+ 成人分级申报，与内容不限制决策一致，降低儿童向合规风险。",
+      "stage": 0,
+      "source": "商业与合规补充"
+    },
+    {
+      "topic": "BRD 补充-数据处理",
+      "decision": "本地暂存+可彻底删除",
+      "detail": "记忆与会话本地暂存，提供一键彻底删除；隐私政策中英双语明示数据发往用户自填的第三方模型服务商。",
+      "stage": 0,
+      "source": "商业与合规补充"
+    }
+  ],
+  "project_profile": {
+    "working_dir": "D:\\Projects\\Uname3",
+    "name_hint": "语音大模型 Agent App（Flutter/Android/BYOK，双语音链路，模板化 Workflow）",
+    "platform": "Android",
+    "package_prefix": "com.zizworks.",
+    "flutter_version": "3.44.9",
+    "credentials": "BYOK",
+    "backend": false,
+    "transports": ["cascade_asr_llm_tts", "realtime_end_to_end"],
+    "template_model": "preset_templates_with_params",
+    "target_users_layered": ["consumer", "developer", "enterprise"],
+    "realtime_provider": "to_be_decided_by_market_research"
+  },
+  "confirmation_rounds": {
+    "required_min_rounds": 10,
+    "required_min_questions": 30,
+    "completed_rounds": 10,
+    "questions_asked": 30,
+    "requirement_met": true,
+    "brd_authorized": true,
+    "brd_authorized_at": "2026-11-26",
+    "prd_q1_resolved": {
+      "status": "CONFIRMED",
+      "decision": "同意 PRD 默认解释：主纠错=对话内角色自我修正；可编辑=角色卡编辑 + 记忆条目标记过时/备注 + 导出后编辑再导入；不提供原子级记忆 CRUD 管理界面",
+      "impact": "F2 UI 范围不变，BRD R4-Q2 与 R6-Q2 保持不冲突"
+    },
+    "foundation_pivot": {
+      "status": "CONFIRMED_BY_USER",
+      "decision": "项目重定义为「可二次开发的底座型产品」，不是要上架的产品",
+      "detail": "用户补充：不必急着考虑合规、变现等产品问题；重点是「把路走通」，进而基于此项目开发面向不同群体的情感陪伴应用——恋人型/保姆型/老师型/朋友型等多种人格，以及不同界面、交互逻辑、变现方式。底座重点能力：语音交互、音色、记忆、角色设定、语气设定、习惯设定、角色解锁、记忆空间解锁。合规与变现是未来具体应用的议题。",
+      "impact": ["BRD", "MRD", "PRD", "后续架构与编码"],
+      "note": "此前锁定的18+分级/Google Play合规/隐藏订阅/缺爱终端用户/Key漏斗等指标属于具体应用范畴，对底座不再适用；需按底座定位重写文档"
+    },
+    "foundation_decisions": {
+      "delivery": "可运行参考 App + 可复用模块（分层封装，配扩展文档说明如何派生恋人/保姆/老师/朋友等应用）",
+      "technical_validation": "抽象接口 + 本地可跑通；真实 API 作为可插拔适配器，不依赖 Key 即可演示",
+      "documents": "BRD/PRD 重写为底座版；MRD 作为历史归档（不再做市场分析）；直接进入底座能力规格",
+      "core_capabilities": ["语音交互", "音色", "记忆", "角色设定", "语气设定", "习惯设定", "角色解锁", "记忆空间解锁"],
+      "extensibility": ["多人格预设（恋人/保姆/老师/朋友等）", "可替换界面", "可替换交互逻辑", "可替换变现方式（底座不实现）"]
+    },
+    "stage4_confirmations": {
+      "local_voice_deps": "授权 flutter_tts + speech_to_text 作为可选增强适配器（含 RECORD_AUDIO 权限声明）",
+      "reference_app": "全能力演示：8 项能力都有可操作界面，完整展示如何派生不同人格",
+      "habit_settings": "按 PRD 默认定义（角色口癖/行为习惯 + 用户偏好习惯）落地，细节标待确认"
+    },
+    "stage5_confirmations": {
+      "theme": "采用紫罗兰主色 + 青绿辅色 + 琥珀点缀（仅参考 App 默认，派生可换肤）",
+      "mic_interaction": "点击切换开始/结束收音 + 文本输入常驻回退",
+      "unlock_demo_switch": "解锁管理页保留演示用条件切换开关（仅状态机演示，不涉计费）"
+    },
+    "mrd_gate_v1": {
+      "status": "CONFIRMED_WITH_REVISIONS",
+      "decisions": [
+        "差异化重述为：语音优先像真人 + BYOK私密/无广告/无限量 + 可导出记忆 + 18+内容自由（高风险）",
+        "Key完成率列为MVP灰度第一漏斗指标；不填Key时提供预置演示角色作为默认体验",
+        "增加最小护栏：应用内举报入口 + 儿童/NCII底线；从举报后处理升级为举报+处理+预防"
+      ],
+      "consequence": "回写 BRD，MRD 重做为 v2（循环 2/5）"
+    },
+    "reset_note": "首轮三问被用户判定为技术导向，已作废；技术类问题（供应商/裸Key/链路/依赖/架构）全部推迟到目标确定之后，后续10轮只问需求/市场/目标"
+  },
+}

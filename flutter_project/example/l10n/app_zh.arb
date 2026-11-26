@@ -1,0 +1,14 @@
+{
+  "@@locale": "zh",
+  "appTitle": "老师型派生示例",
+  "presetLabel": "当前预设：{name}",
+  "@presetLabel": {
+    "description": "Active persona preset name.",
+    "parameters": { "name": { "type": "String" } }
+  },
+  "questionHint": "输入问题",
+  "askButton": "请教老师",
+  "replyLabel": "老师的回答",
+  "readyLabel": "已就绪（无需 Key）",
+  "strategyLabel": "通过 FoundationAdapters 注入自定义教学策略"
+}

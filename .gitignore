@@ -1,0 +1,27 @@
+# Flutter / Dart build artifacts
+.dart_tool/
+.packages
+.pub-cache/
+build/
+*.tab
+*.lock
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Flutter generated localization (regenerate via flutter gen-l10n)
+flutter_project/lib/l10n/generated/
+flutter_project/example/lib/l10n/generated/
+
+# Kotlin incremental cache artifacts
+*.tab
+
+# Sensitive local config
+*.patch

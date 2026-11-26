@@ -1,0 +1,67 @@
+{
+  "@@locale": "zh",
+
+  "commonAppName": "底座参考应用",
+  "commonBack": "返回",
+  "commonRetry": "重试",
+  "commonCancel": "取消",
+  "commonSave": "保存",
+  "commonClose": "关闭",
+  "commonNotAvailable": "该界面将在后续模块实现。",
+  "commonItemsCount": "{count} 项",
+  "@commonItemsCount": {
+    "description": "Generic count with an ICU placeholder.",
+    "parameters": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "pageOverview": "能力总览",
+  "pageSession": "语音会话",
+  "pageCharacters": "角色列表",
+  "pageCharacterEditor": "角色编辑器",
+  "pageVoiceTone": "音色与语气",
+  "pageHabits": "习惯设定",
+  "pageMemory": "记忆空间",
+  "pageUnlocks": "解锁管理",
+  "pageSettings": "设置",
+  "pageExtensionGuide": "扩展指南",
+  "pageNotFound": "页面不存在",
+
+  "capabilityVoiceSession": "语音会话",
+  "capabilityTimbre": "音色",
+  "capabilityMemory": "记忆",
+  "capabilityCharacter": "角色设定",
+  "capabilityTone": "语气设定",
+  "capabilityHabits": "习惯设定",
+  "capabilityCharacterUnlock": "角色解锁",
+  "capabilityMemoryUnlock": "记忆空间解锁",
+
+  "adapterLocal": "本地（无需 Key）",
+  "adapterRemote": "真实适配器",
+  "adapterDegraded": "已降级",
+
+  "personaLover": "恋人",
+  "personaCaregiver": "保姆",
+  "personaTeacher": "老师",
+  "personaFriend": "朋友",
+  "personaCustom": "原创",
+
+  "fallbackLoading": "加载中...",
+  "fallbackEmptyCharacters": "还没有角色，新建一个开始吧",
+  "fallbackEmptyMemories": "还没有记忆，聊几句沉淀记忆吧",
+  "fallbackEmptySpaces": "还没有记忆空间",
+  "fallbackEmptyMessages": "还没有消息",
+  "fallbackErrorGeneric": "出错了，请重试",
+  "fallbackNetworkUnavailable": "网络不可用，正在使用本地数据",
+  "fallbackAdapterLocalFailed": "本地能力调用失败，仍可文字输入",
+  "fallbackAdapterRemoteFailed": "已切换到本地实现",
+  "fallbackPermissionMicrophoneDenied": "麦克风权限被拒绝，仍可文字输入",
+  "fallbackUnlockLocked": "未解锁，查看解锁条件",
+  "fallbackExportFailed": "导出失败，本地数据未丢失",
+  "fallbackConfigInvalid": "配置无效，已回退默认值",
+  "fallbackNotFoundTitle": "这里什么都没有",
+  "fallbackNotFoundMessage": "该路由不存在，请返回能力总览"
+}

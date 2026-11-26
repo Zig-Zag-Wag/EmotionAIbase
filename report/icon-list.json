@@ -1,0 +1,20 @@
+{
+  "status": "no-source-svg-fallback",
+  "note": "No source SVG set was supplied in the foundation baseline. Icons are centralized in flutter_project/lib/core/enums/app_icons.dart via built-in Material Icons (no flutter_svg dependency). Derived apps may replace entries with branded SVG assets.",
+  "style": "outlined, currentColor, 24dp baseline, >=44dp touch target on wrappers",
+  "source_enum": "flutter_project/lib/core/enums/app_icons.dart",
+  "icons": [
+    {"name": "overview", "enum": "overview", "page": "overview", "usage": "navigation", "size": 24, "source": "Icons.dashboard_outlined"},
+    {"name": "session", "enum": "session", "page": "session", "usage": "navigation", "size": 24, "source": "Icons.mic_none"},
+    {"name": "characters", "enum": "characters", "page": "characters", "usage": "navigation", "size": 24, "source": "Icons.people_outline"},
+    {"name": "memory", "enum": "memory", "page": "memory", "usage": "navigation", "size": 24, "source": "Icons.psychology_outlined"},
+    {"name": "unlocks", "enum": "unlocks", "page": "unlocks", "usage": "navigation", "size": 24, "source": "Icons.lock_outline"},
+    {"name": "settings", "enum": "settings", "page": "settings", "usage": "navigation", "size": 24, "source": "Icons.settings_outlined"},
+    {"name": "guide", "enum": "guide", "page": "extension_guide", "usage": "navigation", "size": 24, "source": "Icons.menu_book_outlined"},
+    {"name": "add", "enum": "add", "page": "characters", "usage": "action", "size": 24, "source": "Icons.add"},
+    {"name": "edit", "enum": "edit", "page": "characters", "usage": "action", "size": 24, "source": "Icons.edit_outlined"},
+    {"name": "delete", "enum": "delete", "page": "characters,memory", "usage": "action", "size": 24, "source": "Icons.delete_outline"},
+    {"name": "back", "enum": "back", "page": "global", "usage": "navigation", "size": 24, "source": "Icons.arrow_back"},
+    {"name": "close", "enum": "close", "page": "global", "usage": "action", "size": 24, "source": "Icons.close"}
+  ]
+}

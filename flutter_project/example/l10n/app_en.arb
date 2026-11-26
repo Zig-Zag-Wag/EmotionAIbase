@@ -1,0 +1,14 @@
+{
+  "@@locale": "en",
+  "appTitle": "Teacher Example",
+  "presetLabel": "Preset: {name}",
+  "@presetLabel": {
+    "description": "Active persona preset name.",
+    "parameters": { "name": { "type": "String" } }
+  },
+  "questionHint": "Ask a question",
+  "askButton": "Ask the teacher",
+  "replyLabel": "Teacher reply",
+  "readyLabel": "Ready (no key needed)",
+  "strategyLabel": "Custom teaching strategy injected via FoundationAdapters"
+}

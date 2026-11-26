@@ -1,0 +1,7 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    prefer_single_quotes: true
+    # Project style keeps constants in SCREAMING_SNAKE_CASE.
+    constant_identifier_names: false

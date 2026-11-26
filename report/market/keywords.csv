@@ -1,0 +1,45 @@
+keyword,type,intent,estimated_demand,competition,priority,notes,source
+voice agent,core,informational,high,high,P0,品类主词;头部B2B厂商占据,行业横评/厂商站 2026-11
+realtime voice,core,informational,medium,medium,P0,端到端实时语音;与OpenAI/Gemini文档词一致,OpenAI/Gemini docs 2026-10~11
+AI voice chat,core,transactional,high,high,P0,消费端主词;豆包/ChatGPT强势,行业横评 2026-07
+voice assistant,core,informational,high,high,P1,泛词;竞争激烈但搜索量大,Airbin横评 2026-08
+custom system prompt,core,transactional,medium,medium,P0,本产品核心差异词;腰部BYOK客户端使用,Maskan/miniichat 2026-11
+BYOK AI,core,transactional,low,medium,P1,bring your own key;极客人群,F-Droid/GitHub 2026-11
+speech to speech,core,informational,medium,medium,P1,端到端技术词,火山引擎/Gemini docs 2026-11
+voice agent app,long_tail,transactional,medium,high,P1,加app限定;意图更明确,推断(judgment)
+realtime voice api,long_tail,informational,medium,high,P2,开发者向;引导到API文档,OpenAI docs 2026-11
+low latency voice chat,long_tail,transactional,low,low,P0,低延迟是主打痛点词,Reddit S14/S15
+voice agent with custom prompt,long_tail,transactional,low,low,P0,长尾高意图,推断(judgment)
+bring your own key voice,long_tail,transactional,low,low,P0,BYOK+语音组合;竞品少,F-Droid Maskan 2026-11
+interruptible voice agent,long_tail,informational,low,low,P1,打断能力词;用户常说barge-in,Reddit S16
+barge in voice ai,long_tail,informational,low,low,P1,技术词;开发者高频,speechtech 2026-02
+multi provider voice chat,long_tail,transactional,low,medium,P1,多provider;腰部竞品已有,GitHub 2026-11
+voice agent no backend,long_tail,transactional,low,low,P0,无后端是锁定差异,推断(judgment)
+android voice agent app,long_tail,transactional,medium,medium,P0,平台限定;Android先发,推断(judgment)
+voice prompt tester,long_tail,transactional,low,low,P1,调试场景词;开发者层,推断(judgment)
+system prompt template,long_tail,informational,low,medium,P1,模板词,Maskan 12预设 2026-11
+voice agent for developers,long_tail,transactional,low,low,P0,目标人群词;避开消费端红海,Reddit S14/S17
+语音对话,core,transactional,high,high,P0,中文品类主词,金山横评 2026-05
+实时语音,core,informational,medium,high,P0,中文端到端词,什么值得买横评 2026-07
+AI语音助手,core,informational,high,high,P1,中文泛词,行业横评 2026-07
+自定义提示词,long_tail,transactional,low,medium,P0,中文差异词,推断(judgment)
+语音Agent,core,informational,medium,medium,P0,中文技术词,推断(judgment)
+低延迟语音,long_tail,transactional,low,low,P0,中文痛点词,Reddit S14/S15 译
+可打断语音,long_tail,transactional,low,low,P1,中文痛点词,什么值得买 2026-07
+声纹,problem,informational,medium,medium,P2,隐私顾虑词;注意合规含义,CAC 2026-01
+语音延迟高,problem,transactional,low,low,P0,问题词;用户抱怨入口,Reddit S21
+语音识别错误,problem,transactional,medium,medium,P1,问题词;识别痛点,Reddit S16
+打断不自然,problem,transactional,low,low,P0,问题词;speechtech S16
+音色机械,problem,transactional,low,low,P1,问题词;横评常见抱怨,金山横评 2026-05
+Key配置麻烦,problem,transactional,low,low,P0,问题词;BYOK门槛,Aide XDA 2026-04
+语音费用贵,problem,transactional,medium,medium,P1,问题词;成本不透明,Reddit S20 + Cekura
+chatgpt voice,competitor,navigational,high,high,P2,竞品词;不可用于自己的素材,Airbin 2026-08
+gemini live,competitor,navigational,medium,high,P2,竞品/供应商词,Google blog 2026-09
+doubao voice,competitor,navigational,medium,high,P2,竞品词;中文最强,火山引擎 2026-11
+character ai voice,competitor,navigational,medium,high,P2,竞品词;18+风险,c.ai FAQ 2026
+maskan ai chat,competitor,navigational,low,low,P1,同类BYOK竞品词,F-Droid 2026-11
+aide assistant,competitor,navigational,low,low,P1,同类BYOK竞品词,XDA 2026-04
+speak gpt,competitor,navigational,low,low,P2,同类开源竞品词,GitHub 2026
+豆包语音通话,competitor,navigational,high,high,P2,中文竞品词,36氪 2026-07
+讯飞星火语音,competitor,navigational,medium,high,P2,中文竞品词,金山横评 2026-05
+通义听悟,competitor,navigational,medium,medium,P2,中文竞品词(转录向),金山横评 2026-05
