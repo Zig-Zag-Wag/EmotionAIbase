@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../app/navigation.dart';
 import '../../core/enums/app_icons.dart';
 import '../../providers/providers.dart';
+import '../../services/gateway_config.dart';
 import '../../services/seed_data.dart';
+import '../../shared/l10n_helpers.dart';
 import '../../shared/theme_extensions.dart';
 import '../../shared/widgets/adapter_status_chip.dart';
 import '../../shared/widgets/app_banner.dart';
@@ -84,6 +86,8 @@ class SettingsPage extends ConsumerWidget {
             ),
             if (status == AdapterStatus.degraded)
               AppBanner(message: l10n.setRemoteFallbackHint, isWarning: true),
+            const Divider(),
+            const _GatewayConfigSection(),
             const Divider(),
             ListTile(
               title: Text(l10n.setPersonaPreset),
@@ -185,6 +189,84 @@ class SettingLink extends StatelessWidget {
       title: Text(label),
       trailing: const AppIcon(icon: AppIcons.chevronRight),
       onTap: () => context.push(route),
+    );
+  }
+}
+
+/// Gateway connection settings. Local fallback stays active when left blank.
+class _GatewayConfigSection extends ConsumerStatefulWidget {
+  const _GatewayConfigSection();
+
+  @override
+  ConsumerState<_GatewayConfigSection> createState() =>
+      _GatewayConfigSectionState();
+}
+
+class _GatewayConfigSectionState extends ConsumerState<_GatewayConfigSection> {
+  late final TextEditingController _baseUrlController;
+  late final TextEditingController _tokenController;
+
+  @override
+  void initState() {
+    super.initState();
+    final config = ref.read(gatewayConfigProvider).value ?? GatewayConfig.empty;
+    _baseUrlController = TextEditingController(text: config.baseUrl);
+    _tokenController = TextEditingController(text: config.token);
+  }
+
+  @override
+  void dispose() {
+    _baseUrlController.dispose();
+    _tokenController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    await ref.read(gatewayConfigControllerProvider.notifier).save(
+          baseUrl: _baseUrlController.text,
+          token: _tokenController.text,
+        );
+    if (mounted) {
+      showAppSnackBar(context, context.foundationL10n.gatewaySaved);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.foundationL10n;
+    final spacing = context.foundationSpacing;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(l10n.gatewayTitle, style: Theme.of(context).textTheme.titleSmall),
+        SizedBox(height: spacing.spaceSm),
+        TextField(
+          controller: _baseUrlController,
+          keyboardType: TextInputType.url,
+          decoration: InputDecoration(
+            labelText: l10n.gatewayBaseUrl,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        SizedBox(height: spacing.spaceSm),
+        TextField(
+          controller: _tokenController,
+          obscureText: true,
+          decoration: InputDecoration(
+            labelText: l10n.gatewayToken,
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        SizedBox(height: spacing.spaceSm),
+        SizedBox(
+          height: spacing.buttonHeight,
+          child: FilledButton.icon(
+            icon: const AppIcon(icon: AppIcons.settings),
+            label: Text(l10n.commonSave),
+            onPressed: _save,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -29,3 +29,4 @@
 | 2026-11-27 | Git 发布任务登记 | 用户要求阶段9完成后将整个 Uname3 目录 git init 推送到 https://github.com/Zig-Zag-Wag/EmotionAIbase（main分支，空仓库首推） | — |
 | 2026-11-27 | Git 发布完成 | 提交 1b65ba1（322文件/29222行）已推送 origin/main；git 配置本地代理 127.0.0.1:7890 解决443连接重置；远端已同步 | 1b65ba1 |
 | 2026-11-28 | 后端实现 | 新建 backend/：真实API代理网关（Node+TS+Fastify本地 / Cloudflare Workers边缘，共享Web标准核心）；5接口；typecheck零错、7/7测试、本地冒烟全过、Workers dry-run 31.17KiB成功 | — |
+| 2026-11-28 | 前后端适配 | GatewayAdapters继承LocalAdapters，仅远端覆盖replyGenerator(/v1/chat)+audioOutput(/v1/tts)；设置页加网关地址/Token；新增http+just_audio；analyze零警告、test 15/15通过 | — |

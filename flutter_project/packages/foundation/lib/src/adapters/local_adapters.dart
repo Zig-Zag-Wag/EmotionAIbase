@@ -9,14 +9,16 @@ import 'local/local_profile_adapters.dart';
 import 'local/local_voice_adapters.dart';
 
 /// Default runnable bundle: scripted replies, JSON storage, no Key and no network.
-final class LocalAdapters implements FoundationAdapters {
+/// `base` allows derived apps to extend it while replacing a single port.
+base class LocalAdapters implements FoundationAdapters {
   LocalAdapters(
     this.storage, {
     AudioInputPort? audioInput,
     AudioOutputPort? audioOutput,
+    ReplyGeneratorPort? replyGenerator,
   })  : audioInput = audioInput ?? LocalAudioInputPort(),
         audioOutput = audioOutput ?? LocalAudioOutputPort(),
-        replyGenerator = const LocalReplyGeneratorPort(),
+        replyGenerator = replyGenerator ?? const LocalReplyGeneratorPort(),
         timbre = LocalTimbrePort(storage),
         tone = LocalTonePort(storage),
         memory = LocalMemoryPort(storage),
@@ -25,7 +27,7 @@ final class LocalAdapters implements FoundationAdapters {
         unlockPolicy = LocalUnlockPolicyPort(storage),
         interactionStrategy = const LocalInteractionStrategy() {
     voiceInteraction = LocalVoiceInteractionPort(
-      replyGenerator: replyGenerator,
+      replyGenerator: replyGenerator ?? const LocalReplyGeneratorPort(),
       audioInput: this.audioInput,
       audioOutput: this.audioOutput,
       memory: memory,

@@ -225,5 +225,10 @@
   "fallbackExportFailed": "Export failed. Your local data is safe.",
   "fallbackConfigInvalid": "Invalid setting. Reverted to the default.",
   "fallbackNotFoundTitle": "Nothing here",
-  "fallbackNotFoundMessage": "This route does not exist. Go back to the overview."
+  "fallbackNotFoundMessage": "This route does not exist. Go back to the overview.",
+
+  "gatewayTitle": "Gateway (remote adapters)",
+  "gatewayBaseUrl": "Base URL",
+  "gatewayToken": "Gateway token (optional)",
+  "gatewaySaved": "Gateway settings saved."
 }

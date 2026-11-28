@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foundation/foundation.dart';
 
+import '../services/gateway_adapters.dart';
+import '../services/gateway_config.dart';
 import '../services/seed_data.dart';
 import 'adapter_state.dart';
 
@@ -19,9 +21,29 @@ final FutureProvider<FoundationAdapters> adapterBundleProvider =
   return LocalAdapters(storage);
 });
 
-/// L1 infrastructure: real-adapter factory. The baseline skeleton throws on use.
-final Provider<FoundationAdapters> remoteAdapterProvider =
-    Provider<FoundationAdapters>((ref) => RemoteAdapters());
+/// L1 infrastructure: gateway-backed bundle. An unconfigured gateway throws so
+/// the state layer applies the documented local degradation contract.
+final FutureProvider<FoundationAdapters> remoteAdapterProvider =
+    FutureProvider<FoundationAdapters>((ref) async {
+  final config = await ref.watch(gatewayConfigProvider.future);
+  if (!config.isConfigured) {
+    throw StateError('Gateway base URL is not configured');
+  }
+  final storage = await ref.watch(storageServiceProvider.future);
+  // Bootstrap injects the device ASR port on this bundle. Reuse it so remote
+  // mode keeps device speech recognition; otherwise pass null for the default.
+  AudioInputPort? audioInput;
+  final local = ref.watch(adapterBundleProvider).value;
+  if (local is LocalAdapters) {
+    audioInput = local.audioInput;
+  }
+  return GatewayAdapters(
+    storage,
+    baseUrl: config.baseUrl,
+    token: config.token,
+    audioInput: audioInput,
+  );
+});
 
 /// L3 setting: persisted adapter mode.
 final AsyncNotifierProvider<AdapterModeNotifier, AdapterMode>
@@ -74,11 +96,8 @@ class ResolvedAdapterNotifier extends AsyncNotifier<AdapterRuntime> {
         bundle: local,
       );
     }
-    final remote = ref.read(remoteAdapterProvider);
     try {
-      // Derived apps replace the skeleton; probing here lands the fallback
-      // contract in the state layer before any page consumes the bundle.
-      remote.audioInput;
+      final remote = await ref.watch(remoteAdapterProvider.future);
       return AdapterRuntime(
         mode: mode,
         status: AdapterStatus.remote,

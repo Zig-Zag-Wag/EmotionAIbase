@@ -22,6 +22,10 @@ dependencies:
   flutter_tts: ^4.2.5
   speech_to_text: ^7.5.0
 
+  # Gateway bridge: HTTP chat/TTS calls with silent local fallback.
+  http: ^1.5.0
+  just_audio: ^0.10.5
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

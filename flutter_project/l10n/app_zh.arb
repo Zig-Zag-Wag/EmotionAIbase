@@ -225,5 +225,10 @@
   "fallbackExportFailed": "导出失败，本地数据未丢失",
   "fallbackConfigInvalid": "配置无效，已回退默认值",
   "fallbackNotFoundTitle": "这里什么都没有",
-  "fallbackNotFoundMessage": "该路由不存在，请返回能力总览"
+  "fallbackNotFoundMessage": "该路由不存在，请返回能力总览",
+
+  "gatewayTitle": "网关（远端适配器）",
+  "gatewayBaseUrl": "基础地址",
+  "gatewayToken": "网关令牌（可选）",
+  "gatewaySaved": "网关设置已保存"
 }

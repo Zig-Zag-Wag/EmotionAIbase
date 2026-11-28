@@ -4,6 +4,30 @@
   "current_module": "Code",
   "status": "in_progress",
   "breakpoint_snapshot": "v1.0-M4M7-2026-11-27",
+  "frontend_backend_integration": {
+    "status": "IMPLEMENTED_VERIFIED",
+    "scope": "最小路径：远端只覆盖 replyGenerator + audioOutput；ASR 与全部数据端口保持本地",
+    "files_added": [
+      "flutter_project/lib/services/gateway_config.dart",
+      "flutter_project/lib/services/gateway_ports.dart",
+      "flutter_project/lib/services/gateway_adapters.dart",
+      "flutter_project/test/gateway_adapters_test.dart"
+    ],
+    "files_modified": [
+      "flutter_project/packages/foundation/lib/src/adapters/local_adapters.dart (base class + optional replyGenerator)",
+      "flutter_project/lib/providers/infrastructure_providers.dart (remoteProvider builds GatewayAdapters)",
+      "flutter_project/lib/features/settings/settings_pages.dart (Gateway config section)",
+      "flutter_project/l10n/app_en.arb / app_zh.arb (+4 keys)",
+      "flutter_project/pubspec.yaml (+http, +just_audio)"
+    ],
+    "verification": "flutter analyze 0 issues; flutter test 15/15 passed (self re-run)",
+    "usage": "Settings > Gateway: fill Base URL (+ optional Token), switch adapter mode to remote; unconfigured or failing falls back to local silently",
+    "known_limitations": [
+      "TTS voice uses local timbre.id directly; gateway passes it to provider as-is - provider must recognize the ID or audio silently degrades to text-only",
+      "ASR stays on-device (no /v1/asr in this minimal path)",
+      "Gateway token stored in local settings JSON (base product, no hardening)"
+    ]
+  },
   "backend": {
     "status": "IMPLEMENTED_VERIFIED",
     "path": "D:\\Projects\\Uname3\\backend",
@@ -18,7 +42,7 @@
       "workers_dry_run": "31.17 KiB, exit 0"
     },
     "fixed_issues": ["Fastify 预解析 JSON 导致 Web Request body locked，已改为复用 request.body 重新序列化"],
-    "note": "后端目录未提交/推送（用户未要求）；.dev.vars 与 keys 均未写入仓库"
+    "note": "已提交推送到 origin/main（提交 618463c）；.dev.vars 与 keys 均未写入仓库；仅提交 backend + report 记录，Flutter 其他会话改动未纳入"
   },
   "git_publish_task": {
     "status": "COMPLETED",
