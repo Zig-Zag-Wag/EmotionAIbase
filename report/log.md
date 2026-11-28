@@ -27,3 +27,5 @@
 | 2026-11-26 | 阶段7 编码 M3 | Riverpod四层Provider（默认LocalAdapters/可切换/失败降级）、12路由+占位页+404、Theme三扩展(紫罗兰/青绿/琥珀)+中英ARB、兜底组件、bootstrap；analyze零警告 | v1.0-M3-2026-11-26 |
 | 2026-11-27 | 阶段8 编码 M4–M7 | 全能力页面接线：总览/角色六要素编辑/语音会话(接flutter_tts+speech_to_text,失败降级)/记忆空间+导出/设置+解锁演示开关+扩展指南；debug APK构建成功(162MB)；analyze零警告 | v1.0-M4M7-2026-11-27 |
 | 2026-11-27 | Git 发布任务登记 | 用户要求阶段9完成后将整个 Uname3 目录 git init 推送到 https://github.com/Zig-Zag-Wag/EmotionAIbase（main分支，空仓库首推） | — |
+| 2026-11-27 | Git 发布完成 | 提交 1b65ba1（322文件/29222行）已推送 origin/main；git 配置本地代理 127.0.0.1:7890 解决443连接重置；远端已同步 | 1b65ba1 |
+| 2026-11-28 | 后端实现 | 新建 backend/：真实API代理网关（Node+TS+Fastify本地 / Cloudflare Workers边缘，共享Web标准核心）；5接口；typecheck零错、7/7测试、本地冒烟全过、Workers dry-run 31.17KiB成功 | — |

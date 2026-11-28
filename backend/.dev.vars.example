@@ -1,0 +1,25 @@
+# Copy to .dev.vars for local Workers development (wrangler dev).
+# Never commit real keys.
+
+LLM_BASE_URL=https://api.openai.com/v1
+LLM_API_KEY=
+LLM_MODEL=gpt-4o-mini
+
+ASR_BASE_URL=https://api.openai.com/v1
+ASR_API_KEY=
+ASR_MODEL=whisper-1
+
+TTS_BASE_URL=https://api.openai.com/v1
+TTS_API_KEY=
+TTS_MODEL=gpt-4o-mini-tts
+
+REALTIME_MODEL=gpt-4o-realtime-preview
+
+# Comma-separated origins, or * for all. Empty = *.
+ALLOWED_ORIGIN=*
+
+# Optional shared secret required in X-Gateway-Token header. Empty = open.
+GATEWAY_TOKEN=
+
+# Set true to accept X-Provider-Key header as BYOK passthrough.
+ALLOW_BYOK=false

@@ -1,0 +1,23 @@
+name = "emotionaibase-gateway"
+main = "src/worker.ts"
+compatibility_date = "2026-11-28"
+compatibility_flags = ["nodejs_compat"]
+
+# Workers secrets (set with: wrangler secret put LLM_API_KEY, etc.)
+# LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
+# ASR_BASE_URL, ASR_API_KEY
+# TTS_BASE_URL, TTS_API_KEY, TTS_MODEL
+# REALTIME_MODEL
+# ALLOWED_ORIGIN, GATEWAY_TOKEN, ALLOW_BYOK
+
+[vars]
+LLM_BASE_URL = "https://api.openai.com/v1"
+LLM_MODEL = "gpt-4o-mini"
+ASR_MODEL = "whisper-1"
+REALTIME_MODEL = "gpt-4o-realtime-preview"
+ALLOW_BYOK = "false"
+
+# Optional KV namespace for rate limiting / caching (uncomment after creating it).
+# [[kv_namespaces]]
+# binding = "GATEWAY_KV"
+# id = "<your-kv-namespace-id>"

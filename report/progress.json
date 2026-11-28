@@ -4,8 +4,27 @@
   "current_module": "Code",
   "status": "in_progress",
   "breakpoint_snapshot": "v1.0-M4M7-2026-11-27",
+  "backend": {
+    "status": "IMPLEMENTED_VERIFIED",
+    "path": "D:\\Projects\\Uname3\\backend",
+    "purpose": "真实 API 代理网关：服务端持有 LLM/ASR/TTS Key，向底座 RemoteAdapters 暴露 REST 接口，移动端不接触 Key",
+    "stack": "Node.js + TypeScript + Fastify (本地) + Cloudflare Workers (边缘部署)，共享 Web 标准 Request/Response 核心",
+    "endpoints": ["/health", "/v1/chat", "/v1/asr", "/v1/tts", "/v1/realtime/token"],
+    "verification": {
+      "npm_install": "112 packages",
+      "typecheck": "tsc --noEmit 0 errors",
+      "tests": "7/7 passed (node:test via tsx)",
+      "local_smoke": "health 200 / missing-key 503 / invalid-json 400 / OPTIONS 204",
+      "workers_dry_run": "31.17 KiB, exit 0"
+    },
+    "fixed_issues": ["Fastify 预解析 JSON 导致 Web Request body locked，已改为复用 request.body 重新序列化"],
+    "note": "后端目录未提交/推送（用户未要求）；.dev.vars 与 keys 均未写入仓库"
+  },
   "git_publish_task": {
-    "status": "PENDING_STAGE9",
+    "status": "COMPLETED",
+    "commit": "1b65ba12f0be3f097a41677e1eadb116088b2faf",
+    "pushed_at": "2026-11-27",
+    "note": "首次推送成功；git 配置了系统本地代理 127.0.0.1:7890（WinINET ProxyServer）后解决 443 连接重置；远端 main 已与本地同步",
     "remote": "https://github.com/Zig-Zag-Wag/EmotionAIbase",
     "scope": "整个 D:\\Projects\\Uname3 目录",
     "branch": "main",
