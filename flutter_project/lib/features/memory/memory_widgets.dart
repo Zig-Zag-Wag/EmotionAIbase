@@ -30,7 +30,7 @@ class SpaceTabs extends StatelessWidget {
         children: spaces
             .map(
               (space) => Padding(
-                padding: EdgeInsets.only(right: spacing.spaceSm),
+                padding: EdgeInsetsDirectional.only(end: spacing.spaceSm),
                 child: FilterChip(
                   avatar: space.unlockConditionRef != null
                       ? const AppIcon(icon: AppIcons.lock, size: 16)
@@ -73,7 +73,7 @@ class MemoryFilterRow extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: spacing.spaceLg),
         children: <Widget>[
           Padding(
-            padding: EdgeInsets.only(right: spacing.spaceSm),
+            padding: EdgeInsetsDirectional.only(end: spacing.spaceSm),
             child: FilterChip(
               label: Text(l10n.memFilterAll),
               selected: selected == null,
@@ -83,7 +83,7 @@ class MemoryFilterRow extends StatelessWidget {
           ...MemoryCategory.values
               .map(
                 (category) => Padding(
-                  padding: EdgeInsets.only(right: spacing.spaceSm),
+                  padding: EdgeInsetsDirectional.only(end: spacing.spaceSm),
                   child: FilterChip(
                     label: Text(l10n.memoryCategoryName(category)),
                     selected: selected == category,

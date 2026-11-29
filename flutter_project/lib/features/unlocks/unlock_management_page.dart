@@ -200,7 +200,7 @@ class _UnlockDetailSheet extends ConsumerWidget {
           Text(l10n.ulNoPaywallHint, style: Theme.of(context).textTheme.bodySmall),
           SizedBox(height: spacing.spaceSm),
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: TextButton(
               onPressed: () => context.pop(),
               child: Text(l10n.commonClose),

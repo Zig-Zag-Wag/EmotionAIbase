@@ -61,7 +61,9 @@ class _MemoryPageState extends ConsumerState<MemoryPage> {
             AppBanner(
               message: l10n.memLocked,
               isWarning: true,
-              onDismiss: () => context.push(AppRoutes.unlockManagement),
+              // Explicit next-step action; not reusing onDismiss routing.
+              onAction: () => context.push(AppRoutes.unlockManagement),
+              actionLabel: l10n.pageUnlocks,
             ),
           MemoryFilterRow(
             selected: _category,
@@ -74,16 +76,44 @@ class _MemoryPageState extends ConsumerState<MemoryPage> {
               vertical: spacing.spaceSm,
             ),
             child: Align(
-              alignment: Alignment.centerLeft,
+              // Logical direction for RTL.
+              alignment: AlignmentDirectional.centerStart,
               child: Text(
-                l10n.memSummary(memories.value?.length ?? 0),
+                // Count only items in the current space (+ active category),
+                // matching what the list actually shows.
+                l10n.memSummary(
+                  memories.value
+                          ?.where(
+                            (MemoryItem m) =>
+                                m.spaceId == activeSpace.id &&
+                                (_category == null || m.category == _category),
+                          )
+                          .length ??
+                      0,
+                ),
                 style: Theme.of(context).textTheme.labelMedium,
               ),
             ),
           ),
           Expanded(
             child: locked
-                ? Center(child: Text(l10n.fallbackUnlockLocked))
+                ? Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(spacing.spaceLg),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(l10n.fallbackUnlockLocked, textAlign: TextAlign.center),
+                          SizedBox(height: spacing.spaceSm),
+                          // Locked state gives a concrete path to unlock conditions.
+                          FilledButton(
+                            onPressed: () => context.push(AppRoutes.unlockManagement),
+                            child: Text(l10n.pageUnlocks),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
                 : AppStateView<List<MemoryItem>>(
                     value: memories,
                     isEmpty: (List<MemoryItem> data) =>
@@ -212,3 +242,4 @@ class _MemoryPageState extends ConsumerState<MemoryPage> {
     }
   }
 }
+

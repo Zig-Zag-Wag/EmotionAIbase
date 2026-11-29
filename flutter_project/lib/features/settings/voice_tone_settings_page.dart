@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:reference/l10n/generated/app_localizations.dart';
+
+import '../../app/navigation.dart';
 import 'package:foundation/foundation.dart';
 
 import '../../providers/providers.dart';
@@ -47,7 +51,7 @@ class _VoiceToneSettingsPageState extends ConsumerState<VoiceToneSettingsPage> {
     if (characters.isEmpty) {
       return AppScaffold(
         title: l10n.pageVoiceTone,
-        body: Center(child: Text(l10n.vtNoCharacter)),
+        body: Center(child: _NoCharacterPrompt(l10n)),
       );
     }
     return AppScaffold(
@@ -209,14 +213,17 @@ class _TimbreTab extends StatelessWidget {
                 .toList(),
           ),
         ),
-        Slider(
+        // Visible name + current value; `label` here is only the drag bubble,
+        // so wrap in Semantics and add `semanticFormatterCallback`.
+        _LabeledSlider(
           label: l10n.vtRate,
           value: rate,
           min: 0.5,
           max: 2.0,
+          unit: 'x',
           onChanged: onRate,
         ),
-        Slider(
+        _LabeledSlider(
           label: l10n.vtPitch,
           value: pitch,
           min: 0.5,
@@ -260,3 +267,92 @@ class _ToneTab extends StatelessWidget {
     );
   }
 }
+
+
+/// Slider with a visible accessible name + current value and proper semantics.
+class _LabeledSlider extends StatelessWidget {
+  const _LabeledSlider({
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+    this.unit = '',
+  });
+
+  final String label;
+  final double value;
+  final double min;
+  final double max;
+  final ValueChanged<double> onChanged;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.foundationSpacing;
+    final textTheme = Theme.of(context).textTheme;
+    final valueText = '${value.toStringAsFixed(2)}$unit';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: spacing.spaceSm),
+          child: Row(
+            children: <Widget>[
+              Expanded(child: Text(label, style: textTheme.labelLarge)),
+              Text(
+                valueText,
+                style: textTheme.labelLarge?.copyWith(
+                  fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+        ),
+        Semantics(
+          label: label,
+          value: valueText,
+          slider: true,
+          child: Slider(
+            // NOTE: Slider.label is the drag bubble value, not an accessible name.
+            label: valueText,
+            value: value,
+            min: min,
+            max: max,
+            onChanged: onChanged,
+            semanticFormatterCallback: (double v) => '${v.toStringAsFixed(2)}$unit',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+
+
+class _NoCharacterPrompt extends StatelessWidget {
+  const _NoCharacterPrompt(this.l10n);
+
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final spacing = context.foundationSpacing;
+    return Padding(
+      padding: EdgeInsets.all(spacing.spaceLg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Text(l10n.vtNoCharacter, textAlign: TextAlign.center),
+          SizedBox(height: spacing.spaceSm),
+          // Empty/unavailable state gives a concrete next step.
+          FilledButton(
+            onPressed: () => context.push(AppRoutes.characterEditorCreate),
+            child: Text(l10n.commonCreate),
+          ),
+        ],
+      ),
+    );
+  }
+}
+

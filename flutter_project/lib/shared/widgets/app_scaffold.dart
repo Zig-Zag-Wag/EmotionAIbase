@@ -31,7 +31,7 @@ class AppScaffold extends StatelessWidget {
       canPop: true,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(title),
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
           leading: showBack
               ? SizedBox(
                   width: spacing.iconButtonSize,

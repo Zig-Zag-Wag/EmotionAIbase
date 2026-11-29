@@ -34,7 +34,7 @@ class SixElementForm extends StatelessWidget {
     final l10n = context.foundationL10n;
     return Column(
       children: <Widget>[
-        _field(name, l10n.fieldName, spacing, maxLines: 1, error: nameError),
+        _field(name, l10n.fieldName, spacing, maxLines: 1, error: nameError, hint: l10n.editorNameHint),
         _field(personality, l10n.fieldPersonality, spacing),
         _field(toneRef, l10n.fieldToneRef, spacing),
         _field(backstory, l10n.fieldBackstory, spacing, maxLines: 3),
@@ -51,6 +51,7 @@ class SixElementForm extends StatelessWidget {
     FoundationSpacing spacing, {
     int maxLines = 2,
     String? error,
+    String? hint,
   }) {
     return Padding(
       padding: EdgeInsets.only(bottom: spacing.spaceMd),
@@ -61,9 +62,11 @@ class SixElementForm extends StatelessWidget {
         decoration: InputDecoration(
           labelText: label,
           errorText: error,
+          hintText: hint,
           border: const OutlineInputBorder(),
         ),
       ),
     );
   }
 }
+

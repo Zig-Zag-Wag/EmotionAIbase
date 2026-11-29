@@ -60,12 +60,11 @@ class _SessionPageState extends ConsumerState<SessionPage> {
       setState(() => _micDenied = true);
       return;
     }
-    final locale = ref.read(localeProvider).languageCode == 'zh' ? 'zh_CN' : 'en_US';
+    final locale = ref.read(localeProvider).languageCode == 'zh'
+        ? 'zh_CN'
+        : 'en_US';
     final stream = port.startListening(locale: locale);
-    _asr = stream.listen(
-      _onAsr,
-      onError: (_) => _asrFailure(),
-    );
+    _asr = stream.listen(_onAsr, onError: (_) => _asrFailure());
     setState(() {
       _listening = true;
       _micDenied = false;
@@ -104,34 +103,36 @@ class _SessionPageState extends ConsumerState<SessionPage> {
       return;
     }
     _input.clear();
-    ref.read(activeSessionProvider.notifier).start(
-          characterId: widget.characterId,
-          userText: trimmed,
-        );
+    ref
+        .read(activeSessionProvider.notifier)
+        .start(characterId: widget.characterId, userText: trimmed);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.foundationL10n;
     final spacing = context.foundationSpacing;
-    final session = ref.watch(activeSessionProvider).value ?? const SessionViewState();
-    final character = ref.watch(characterByIdProvider(widget.characterId)).value;
+    final session =
+        ref.watch(activeSessionProvider).value ?? const SessionViewState();
+    final character = ref
+        .watch(characterByIdProvider(widget.characterId))
+        .value;
     final profile = ref.watch(voiceToneProvider).value;
     final status = ref.watch(adapterStatusProvider);
-    final busy = session.phase == SessionPhase.loading ||
+    final busy =
+        session.phase == SessionPhase.loading ||
         session.phase == SessionPhase.listening ||
         session.phase == SessionPhase.processing ||
         session.phase == SessionPhase.speaking;
-    final transcript = List<String>.from(session.transcript);
-    if (_partial.isNotEmpty) {
-      transcript.add(_partial);
-    }
+    final transcript = List<TranscriptEntry>.from(session.transcript);
     return AppScaffold(
       title: l10n.pageSession,
       actions: <Widget>[
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: spacing.spaceSm),
-          child: AdapterStatusChip(status: status),
+        Flexible(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: spacing.spaceSm),
+            child: AdapterStatusChip(status: status),
+          ),
         ),
         SizedBox(
           width: spacing.iconButtonSize,
@@ -157,11 +158,15 @@ class _SessionPageState extends ConsumerState<SessionPage> {
             toneId: profile?.toneId ?? DEFAULT_TONE_ID,
             onSettings: () => _openVoiceToneSheet(profile),
           ),
-          Expanded(child: TranscriptList(lines: transcript)),
+          Expanded(
+            child: TranscriptList(entries: transcript, partial: _partial),
+          ),
           SessionStateIndicator(
             phase: session.phase,
             ttsOn: status != AdapterStatus.degraded,
             asrOn: !_micDenied,
+            failureCode: session.failureCode,
+            onRetry: () => ref.read(activeSessionProvider.notifier).retry(),
           ),
           ControlDock(
             listening: _listening,
@@ -185,6 +190,8 @@ class _SessionPageState extends ConsumerState<SessionPage> {
     }
     await showModalBottomSheet<void>(
       context: context,
+      // Allow the sheet to grow + scroll at large text scales / short heights.
+      isScrollControlled: true,
       builder: (BuildContext context) => _VoiceToneSheet(
         characterId: widget.characterId,
         timbres: timbres,
@@ -234,56 +241,70 @@ class _VoiceToneSheetState extends State<_VoiceToneSheet> {
     final l10n = context.foundationL10n;
     return Padding(
       padding: EdgeInsets.all(spacing.spaceLg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(l10n.sessionTimbreTone, style: Theme.of(context).textTheme.titleLarge),
-          SizedBox(height: spacing.spaceMd),
-          RadioGroup<String>(
-            groupValue: _voiceId,
-            onChanged: (String? value) => setState(() => _voiceId = value ?? _voiceId),
-            child: Column(
-              children: widget.timbres
-                  .map((timbre) => RadioListTile<String>(
-                        title: Text(timbre.label),
-                        value: timbre.id,
-                      ))
-                  .toList(),
-            ),
-          ),
-          const Divider(),
-          RadioGroup<String>(
-            groupValue: _toneId,
-            onChanged: (String? value) => setState(() => _toneId = value ?? _toneId),
-            child: Column(
-              children: widget.tones
-                  .map((tone) => RadioListTile<String>(
-                        title: Text(tone.label),
-                        value: tone.id,
-                      ))
-                  .toList(),
-            ),
-          ),
-          SizedBox(height: spacing.spaceMd),
-          FilledButton(
-            onPressed: () async {
-              await widget.onSave(
-                VoiceProfile(
-                  id: 'voice-${widget.characterId}',
-                  characterId: widget.characterId,
-                  voiceId: _voiceId,
-                  toneId: _toneId,
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                l10n.sessionTimbreTone,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              SizedBox(height: spacing.spaceMd),
+              RadioGroup<String>(
+                groupValue: _voiceId,
+                onChanged: (String? value) =>
+                    setState(() => _voiceId = value ?? _voiceId),
+                child: Column(
+                  children: widget.timbres
+                      .map(
+                        (timbre) => RadioListTile<String>(
+                          title: Text(timbre.label),
+                          value: timbre.id,
+                        ),
+                      )
+                      .toList(),
                 ),
-              );
-              if (context.mounted) {
-                context.pop();
-              }
-            },
-            child: Text(l10n.commonSave),
+              ),
+              const Divider(),
+              RadioGroup<String>(
+                groupValue: _toneId,
+                onChanged: (String? value) =>
+                    setState(() => _toneId = value ?? _toneId),
+                child: Column(
+                  children: widget.tones
+                      .map(
+                        (tone) => RadioListTile<String>(
+                          title: Text(tone.label),
+                          value: tone.id,
+                        ),
+                      )
+                      .toList(),
+                ),
+              ),
+              SizedBox(height: spacing.spaceMd),
+              FilledButton(
+                onPressed: () async {
+                  await widget.onSave(
+                    VoiceProfile(
+                      id: 'voice-${widget.characterId}',
+                      characterId: widget.characterId,
+                      voiceId: _voiceId,
+                      toneId: _toneId,
+                    ),
+                  );
+                  if (context.mounted) {
+                    context.pop();
+                  }
+                },
+                child: Text(l10n.commonSave),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
+

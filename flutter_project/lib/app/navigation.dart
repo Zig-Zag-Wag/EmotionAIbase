@@ -34,9 +34,14 @@ abstract final class AppRouteNames {
 }
 
 /// Pops through the router stack; deep links fall back to the overview.
-void appBack(BuildContext context) {
+///
+/// Uses [Navigator.maybePop] (not [Navigator.pop]) so `PopScope.canPop == false`
+/// (e.g. an unsaved-changes guard) is honored on AppBar-back and system-back,
+/// preventing silent data loss. When there is nothing to pop we route to
+/// overview without bypassing any `PopScope` on the current route.
+Future<void> appBack(BuildContext context) async {
   if (context.canPop()) {
-    context.pop();
+    await Navigator.of(context).maybePop();
   } else {
     context.go(AppRoutes.overview);
   }

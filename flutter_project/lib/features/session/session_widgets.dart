@@ -32,7 +32,9 @@ class CharacterContextStrip extends StatelessWidget {
       leading: CircleAvatar(
         backgroundColor: scheme.primaryContainer,
         child: Text(
-          character == null ? '?' : character!.name.characters.first.toUpperCase(),
+          character == null
+              ? '?'
+              : character!.name.characters.first.toUpperCase(),
           style: TextStyle(color: scheme.onPrimaryContainer),
         ),
       ),
@@ -56,45 +58,69 @@ class CharacterContextStrip extends StatelessWidget {
   }
 }
 
-/// Transcript bubbles. Even indexes are the user, odd indexes the character.
+/// Transcript bubbles. Sender comes from [TranscriptEntry.role], not index parity.
 class TranscriptList extends StatelessWidget {
-  const TranscriptList({required this.lines, super.key});
+  const TranscriptList({required this.entries, this.partial = '', super.key});
 
-  final List<String> lines;
+  final List<TranscriptEntry> entries;
+
+  /// In-progress user speech; rendered transiently, replaced not appended.
+  final String partial;
 
   @override
   Widget build(BuildContext context) {
     final spacing = context.foundationSpacing;
-    if (lines.isEmpty) {
+    final l10n = context.foundationL10n;
+    final scheme = Theme.of(context).colorScheme;
+    final hasPartial = partial.trim().isNotEmpty;
+    if (entries.isEmpty && !hasPartial) {
       return Center(
         child: Text(
-          context.foundationL10n.sessionIdle,
+          l10n.sessionIdle,
           style: Theme.of(context).textTheme.bodyMedium,
         ),
       );
     }
+    final itemCount = entries.length + (hasPartial ? 1 : 0);
     return ListView.builder(
       padding: EdgeInsets.all(spacing.spaceLg),
-      itemCount: lines.length,
+      itemCount: itemCount,
       itemBuilder: (BuildContext context, int index) {
-        final fromUser = index.isEven;
-        final scheme = Theme.of(context).colorScheme;
+        final isPartial = hasPartial && index == entries.length;
+        final fromUser = isPartial || entries[index].role == MessageRole.user;
+        final text = isPartial ? partial : entries[index].text;
+        final senderLabel = fromUser
+            ? l10n.sessionSenderYou
+            : l10n.sessionSenderCharacter;
         return Align(
-          alignment: fromUser ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            margin: EdgeInsets.only(bottom: spacing.spaceSm),
-            padding: EdgeInsets.symmetric(
-              horizontal: spacing.spaceMd,
-              vertical: spacing.spaceSm,
-            ),
-            constraints: BoxConstraints(maxWidth: spacing.spaceHuge * 6),
-            decoration: BoxDecoration(
-              color: fromUser ? scheme.primaryContainer : scheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(spacing.radiusLg),
-            ),
-            child: Text(
-              lines[index],
-              style: Theme.of(context).textTheme.bodyMedium,
+          // Logical direction so RTL locales mirror correctly.
+          alignment: fromUser
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
+          child: Semantics(
+            container: true,
+            label: senderLabel,
+            child: Container(
+              margin: EdgeInsetsDirectional.only(bottom: spacing.spaceSm),
+              padding: EdgeInsets.symmetric(
+                horizontal: spacing.spaceMd,
+                vertical: spacing.spaceSm,
+              ),
+              constraints: BoxConstraints(maxWidth: spacing.spaceHuge * 6),
+              decoration: BoxDecoration(
+                color: fromUser
+                    ? scheme.primaryContainer
+                    : scheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(spacing.radiusLg),
+              ),
+              child: Text(
+                text,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: fromUser
+                      ? scheme.onPrimaryContainer
+                      : scheme.onSurface,
+                ),
+              ),
             ),
           ),
         );
@@ -109,12 +135,20 @@ class SessionStateIndicator extends StatelessWidget {
     required this.phase,
     required this.ttsOn,
     required this.asrOn,
+    this.failureCode,
+    this.onRetry,
     super.key,
   });
 
   final SessionPhase phase;
   final bool ttsOn;
   final bool asrOn;
+
+  /// Technical reason on error; localized text always accompanies it.
+  final String? failureCode;
+
+  /// Retry the last turn on error (commonRetry); null hides it.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -134,35 +168,67 @@ class SessionStateIndicator extends StatelessWidget {
         horizontal: spacing.spaceLg,
         vertical: spacing.spaceSm,
       ),
-      child: Row(
-        children: <Widget>[
-          if (phase == SessionPhase.loading ||
-              phase == SessionPhase.listening ||
-              phase == SessionPhase.processing ||
-              phase == SessionPhase.speaking)
-            Padding(
-              padding: EdgeInsets.only(right: spacing.spaceSm),
-              child: SizedBox(
-                width: spacing.spaceLg,
-                height: spacing.spaceLg,
-                child: CircularProgressIndicator(strokeWidth: 2),
+      child: Semantics(
+        // Announce phase changes (listening/processing/speaking/error/done).
+        liveRegion: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+            if (phase == SessionPhase.loading ||
+                phase == SessionPhase.listening ||
+                phase == SessionPhase.processing ||
+                phase == SessionPhase.speaking)
+              Padding(
+                padding: EdgeInsetsDirectional.only(end: spacing.spaceSm),
+                child: SizedBox(
+                  width: spacing.spaceLg,
+                  height: spacing.spaceLg,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            Expanded(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-          Expanded(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.labelMedium,
-              overflow: TextOverflow.ellipsis,
+            Text(
+              l10n.sessionAudioPaths(
+                asrOn ? l10n.sessionOn : l10n.sessionOff,
+                ttsOn ? l10n.sessionOn : l10n.sessionOff,
+              ),
+              style: Theme.of(context).textTheme.labelSmall,
             ),
-          ),
-          Text(
-            l10n.sessionAudioPaths(
-              asrOn ? l10n.sessionOn : l10n.sessionOff,
-              ttsOn ? l10n.sessionOn : l10n.sessionOff,
+          ],
             ),
-            style: Theme.of(context).textTheme.labelSmall,
-          ),
-        ],
+            if (phase == SessionPhase.error && (failureCode != null || onRetry != null))
+              Padding(
+                padding: EdgeInsets.only(top: spacing.spaceXs),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: spacing.spaceSm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    if (failureCode != null)
+                      Text(
+                        failureCode!,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: Theme.of(context).colorScheme.error,
+                            ),
+                      ),
+                    if (onRetry != null)
+                      TextButton(
+                        onPressed: onRetry,
+                        child: Text(l10n.commonRetry),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -200,13 +266,24 @@ class ControlDock extends StatelessWidget {
             SizedBox(
               width: spacing.micButtonSize,
               height: spacing.micButtonSize,
-              child: FilledButton(
-                style: FilledButton.styleFrom(shape: const CircleBorder()),
-                onPressed: onMic,
-                child: AppIcon(
-                  icon: listening ? AppIcons.close : AppIcons.session,
-                  size: spacing.spaceXl,
-                  color: scheme.onPrimary,
+              // Explicit accessible name + tooltip; icon alone is not announced.
+              child: Semantics(
+                button: true,
+                label: listening ? l10n.sessionMicStop : l10n.sessionMicStart,
+                child: Tooltip(
+                  message: listening
+                      ? l10n.sessionMicStop
+                      : l10n.sessionMicStart,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(shape: const CircleBorder()),
+                    onPressed: onMic,
+                    // Decorative icon; name comes from Semantics/Tooltip.
+                    child: AppIcon(
+                      icon: listening ? AppIcons.close : AppIcons.session,
+                      size: spacing.spaceXl,
+                      color: scheme.onPrimary,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -244,3 +321,4 @@ class ControlDock extends StatelessWidget {
     );
   }
 }
+

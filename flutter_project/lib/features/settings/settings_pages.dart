@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:foundation/foundation.dart';
 
 import '../../app/navigation.dart';
 import '../../core/enums/app_icons.dart';
@@ -14,6 +15,7 @@ import '../../shared/widgets/app_banner.dart';
 import '../../shared/widgets/app_scaffold.dart';
 import '../../shared/widgets/app_snack_bar.dart';
 import '../../widgets/app_icon.dart';
+
 /// Settings: language, adapter mode, persona preset, entries and total delete.
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -33,7 +35,10 @@ class SettingsPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(l10n.setLanguage, style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              l10n.setLanguage,
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             SizedBox(height: spacing.spaceSm),
             RadioGroup<String>(
               groupValue: locale.languageCode,
@@ -93,12 +98,24 @@ class SettingsPage extends ConsumerWidget {
               title: Text(l10n.setPersonaPreset),
               trailing: DropdownButton<String>(
                 value: settings.activePersonaPreset ?? 'lover',
-                items: <String>['lover', 'caregiver', 'teacher', 'friend', 'custom']
-                    .map((value) => DropdownMenuItem<String>(
-                          value: value,
-                          child: Text(value),
-                        ))
-                    .toList(),
+                // `value` keeps the stable wire token; the visible label is localized.
+                items:
+                    <String>[
+                          'lover',
+                          'caregiver',
+                          'teacher',
+                          'friend',
+                          'custom',
+                        ]
+                        .map(
+                          (value) => DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(
+                              l10n.personaName(PersonaType.fromWire(value)),
+                            ),
+                          ),
+                        )
+                        .toList(),
                 onChanged: (String? value) =>
                     ref.read(settingsProvider.notifier).setPersonaPreset(value),
               ),
@@ -148,9 +165,14 @@ class SettingsPage extends ConsumerWidget {
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(l10n.commonCancel),
           ),
+          // Danger-styled confirm; verb matches the destructive action.
           FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.commonConfirm),
+            child: Text(l10n.setDeleteData),
           ),
         ],
       ),
@@ -164,7 +186,7 @@ class SettingsPage extends ConsumerWidget {
     ref.invalidate(characterListProvider);
     ref.invalidate(memoryProvider);
     if (context.mounted) {
-      showAppSnackBar(context, l10n.commonClose);
+      showAppSnackBar(context, l10n.setDeleteDone);
     }
   }
 }

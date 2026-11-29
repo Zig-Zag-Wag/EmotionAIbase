@@ -146,6 +146,32 @@ class _HabitSettingsPageState extends ConsumerState<HabitSettingsPage> {
   }
 
   Future<void> _remove(HabitProfile profile, HabitEntry entry) async {
+    final l10n = context.foundationL10n;
+    // Non-destructive guarantee: confirm + undo instead of one-tap permanent removal.
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(l10n.commonDelete),
+        content: Text(entry.content),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.commonDelete),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) {
+      return;
+    }
     final next = HabitProfile(
       id: profile.id,
       characterId: profile.characterId,
@@ -156,7 +182,21 @@ class _HabitSettingsPageState extends ConsumerState<HabitSettingsPage> {
           .where((item) => item.id != entry.id)
           .toList(),
     );
+    final messenger = ScaffoldMessenger.of(context);
     await ref.read(habitProvider.notifier).save(next);
+    if (!mounted) {
+      return;
+    }
+    // ignore: use_build_context_synchronously, reason: messenger captured before await; mounted re-checked.
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.hbDeleted),
+        action: SnackBarAction(
+          label: l10n.commonUndo,
+          onPressed: () => ref.read(habitProvider.notifier).save(profile),
+        ),
+      ),
+    );
   }
 }
 

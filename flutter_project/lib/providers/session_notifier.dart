@@ -16,28 +16,42 @@ enum SessionPhase {
   error,
 }
 
+/// One transcript turn; [role] disambiguates sender (not index parity).
+final class TranscriptEntry {
+  const TranscriptEntry({required this.role, required this.text});
+
+  final MessageRole role;
+  final String text;
+}
+
 /// Immutable snapshot consumed by the session page.
 final class SessionViewState {
   const SessionViewState({
     this.phase = SessionPhase.idle,
-    this.transcript = const <String>[],
+    this.transcript = const <TranscriptEntry>[],
+    this.partial = '',
     this.failureCode,
   });
 
   final SessionPhase phase;
-  final List<String> transcript;
+  final List<TranscriptEntry> transcript;
+
+  /// In-progress partial transcript; **replaces** prior partial, never appended.
+  final String partial;
   final String? failureCode;
 }
 
 /// L3: consumes VoiceInteractionPort events and keeps session state across rebuilds.
 final AsyncNotifierProvider<ActiveSessionNotifier, SessionViewState>
-    activeSessionProvider =
+activeSessionProvider =
     AsyncNotifierProvider<ActiveSessionNotifier, SessionViewState>(
-  ActiveSessionNotifier.new,
-);
+      ActiveSessionNotifier.new,
+    );
 
 class ActiveSessionNotifier extends AsyncNotifier<SessionViewState> {
   StreamSubscription<SessionEvent>? _subscription;
+  String? _lastCharacterId;
+  String _lastUserText = '';
 
   @override
   SessionViewState build() {
@@ -53,7 +67,20 @@ class ActiveSessionNotifier extends AsyncNotifier<SessionViewState> {
     required String userText,
   }) async {
     await _subscription?.cancel();
-    state = const AsyncData(SessionViewState(phase: SessionPhase.loading));
+    final trimmed = userText.trim();
+    _lastCharacterId = characterId;
+    _lastUserText = trimmed;
+    // Add the user's own message to the transcript so sender attribution and
+    // reading order are correct (not inferred from index parity).
+    final userEntry = TranscriptEntry(role: MessageRole.user, text: trimmed);
+    state = AsyncData(
+      SessionViewState(
+        phase: SessionPhase.loading,
+        transcript: trimmed.isEmpty
+            ? const <TranscriptEntry>[]
+            : <TranscriptEntry>[userEntry],
+      ),
+    );
     try {
       final port = await ref.read(sessionPortProvider.future);
       final now = DateTime.now().microsecondsSinceEpoch;
@@ -61,7 +88,7 @@ class ActiveSessionNotifier extends AsyncNotifier<SessionViewState> {
         SessionRequest(
           sessionId: 'session-$now',
           characterId: characterId,
-          initialUserText: userText,
+          initialUserText: trimmed,
         ),
       );
       _subscription = stream.listen(
@@ -71,6 +98,13 @@ class ActiveSessionNotifier extends AsyncNotifier<SessionViewState> {
     } on Object catch (error) {
       _fail(error.runtimeType.toString());
     }
+  }
+
+  /// Re-run the last user turn (commonRetry on error).
+  Future<void> retry() async {
+    final characterId = _lastCharacterId;
+    if (characterId == null || _lastUserText.isEmpty) return;
+    await start(characterId: characterId, userText: _lastUserText);
   }
 
   Future<void> cancel() async {
@@ -98,6 +132,7 @@ class ActiveSessionNotifier extends AsyncNotifier<SessionViewState> {
           SessionViewState(
             phase: SessionPhase.loading,
             transcript: current.transcript,
+            partial: current.partial,
           ),
         );
       case SessionListening():
@@ -105,20 +140,32 @@ class ActiveSessionNotifier extends AsyncNotifier<SessionViewState> {
           SessionViewState(
             phase: SessionPhase.listening,
             transcript: current.transcript,
+            partial: current.partial,
           ),
         );
       case SessionPartialTranscript(:final text):
+        // Replace, never append, the in-progress partial.
         state = AsyncData(
           SessionViewState(
             phase: SessionPhase.listening,
-            transcript: <String>[...current.transcript, text],
+            transcript: current.transcript,
+            partial: text,
           ),
         );
       case SessionReplyReady(:final reply):
+        // A committed character turn; clear any partial. Don't re-add user text.
+        final characterEntry = TranscriptEntry(
+          role: MessageRole.character,
+          text: reply.text,
+        );
         state = AsyncData(
           SessionViewState(
             phase: SessionPhase.processing,
-            transcript: <String>[...current.transcript, reply.text],
+            transcript: <TranscriptEntry>[
+              ...current.transcript,
+              characterEntry,
+            ],
+            partial: '',
           ),
         );
       case SessionSpeaking():
@@ -126,6 +173,7 @@ class ActiveSessionNotifier extends AsyncNotifier<SessionViewState> {
           SessionViewState(
             phase: SessionPhase.speaking,
             transcript: current.transcript,
+            partial: current.partial,
           ),
         );
       case SessionError(:final reason):
@@ -135,6 +183,7 @@ class ActiveSessionNotifier extends AsyncNotifier<SessionViewState> {
           SessionViewState(
             phase: SessionPhase.done,
             transcript: current.transcript,
+            partial: current.partial,
           ),
         );
     }
@@ -149,8 +198,11 @@ class ActiveSessionNotifier extends AsyncNotifier<SessionViewState> {
       SessionViewState(
         phase: SessionPhase.error,
         transcript: current.transcript,
+        partial: current.partial,
         failureCode: reason,
       ),
     );
   }
 }
+
+

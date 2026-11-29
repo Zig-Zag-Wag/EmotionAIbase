@@ -39,8 +39,7 @@ class _CharacterListPageState extends ConsumerState<CharacterListPage> {
         children: <Widget>[
           _PersonaFilter(
             selected: _filter,
-            onSelect: (PersonaType? value) =>
-                setState(() => _filter = value),
+            onSelect: (PersonaType? value) => setState(() => _filter = value),
           ),
           Expanded(
             child: AppStateView<List<CharacterCard>>(
@@ -48,13 +47,33 @@ class _CharacterListPageState extends ConsumerState<CharacterListPage> {
               isEmpty: (List<CharacterCard> data) => data.isEmpty,
               emptyMessage: l10n.fallbackEmptyCharacters,
               emptyActionLabel: l10n.commonCreate,
-              onRetry: () => context.push(AppRoutes.characterEditorCreate),
+              // Error retry re-pulls data; empty action creates the first item.
+              onRetry: () => ref.invalidate(characterListProvider),
+              onEmptyAction: () => context.push(AppRoutes.characterEditorCreate),
               builder: (List<CharacterCard> data) {
                 final filtered = _filter == null
                     ? data
-                    : data.where((card) => card.personaType == _filter).toList();
+                    : data
+                          .where((card) => card.personaType == _filter)
+                          .toList();
                 if (filtered.isEmpty) {
-                  return Center(child: Text(l10n.fallbackEmptyCharacters));
+                  // Filtered-empty is not "no characters": offer to clear the filter.
+                  return Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(context.foundationSpacing.spaceLg),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Text(l10n.charFilteredEmpty),
+                          SizedBox(height: context.foundationSpacing.spaceSm),
+                          TextButton(
+                            onPressed: () => setState(() => _filter = null),
+                            child: Text(l10n.commonAll),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
                 }
                 return ListView.separated(
                   padding: EdgeInsets.all(context.foundationSpacing.spaceLg),
@@ -66,21 +85,24 @@ class _CharacterListPageState extends ConsumerState<CharacterListPage> {
                     return Dismissible(
                       key: ValueKey<String>(card.id),
                       confirmDismiss: (_) => _confirmDelete(card),
-                      onDismissed: (_) =>
-                          ref.read(characterListProvider.notifier).remove(card.id),
+                      onDismissed: (_) => _removeWithUndo(card),
                       direction: DismissDirection.endToStart,
                       background: Container(
-                        alignment: Alignment.centerRight,
+                        alignment: AlignmentDirectional.centerEnd,
                         color: Theme.of(context).colorScheme.errorContainer,
-                        padding: EdgeInsets.symmetric(
+                        padding: EdgeInsetsDirectional.symmetric(
                           horizontal: context.foundationSpacing.spaceLg,
                         ),
                         child: AppIcon(
                           icon: AppIcons.delete,
                           color: Theme.of(context).colorScheme.onErrorContainer,
                         ),
+                        // RTL-safe trailing alignment.
                       ),
-                      child: CharacterTile(card: card),
+                      child: CharacterTile(
+                        card: card,
+                        onDelete: () => _deleteCard(card),
+                      ),
                     );
                   },
                 );
@@ -92,21 +114,53 @@ class _CharacterListPageState extends ConsumerState<CharacterListPage> {
     );
   }
 
+  /// Non-gesture delete path: confirm (danger-styled) then remove with Undo.
+  Future<void> _deleteCard(CharacterCard card) async {
+    final confirmed = await _confirmDelete(card);
+    if (confirmed != true) {
+      return;
+    }
+    await _removeWithUndo(card);
+  }
+
+  Future<void> _removeWithUndo(CharacterCard card) async {
+    final l10n = context.foundationL10n;
+    final messenger = ScaffoldMessenger.of(context);
+    await ref.read(characterListProvider.notifier).remove(card.id);
+    if (!mounted) {
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.charDeleted),
+        action: SnackBarAction(
+          label: l10n.commonUndo,
+          onPressed: () => ref.read(characterListProvider.notifier).add(card),
+        ),
+      ),
+    );
+  }
+
   Future<bool?> _confirmDelete(CharacterCard card) async {
     final l10n = context.foundationL10n;
     return showDialog<bool>(
       context: context,
-      builder: (BuildContext context) => AlertDialog(
+      builder: (BuildContext dialogContext) => AlertDialog(
         title: Text(l10n.commonDelete),
         content: Text(l10n.charDeleteConfirm),
         actions: <Widget>[
           TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.commonCancel),
           ),
+          // Danger-styled confirm; verb matches the action; commonConfirm not reused.
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.commonConfirm),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.commonDelete),
           ),
         ],
       ),
@@ -131,7 +185,7 @@ class _PersonaFilter extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: spacing.spaceLg),
         children: <Widget>[
           Padding(
-            padding: EdgeInsets.only(right: spacing.spaceSm),
+            padding: EdgeInsetsDirectional.only(end: spacing.spaceSm),
             child: FilterChip(
               label: Text(l10n.charFilterAll),
               selected: selected == null,
@@ -140,7 +194,7 @@ class _PersonaFilter extends StatelessWidget {
           ),
           ...PersonaType.values.map(
             (type) => Padding(
-              padding: EdgeInsets.only(right: spacing.spaceSm),
+              padding: EdgeInsetsDirectional.only(end: spacing.spaceSm),
               child: FilterChip(
                 label: Text(l10n.personaName(type)),
                 selected: selected == type,

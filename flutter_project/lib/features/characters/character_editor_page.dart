@@ -42,7 +42,7 @@ class _CharacterEditorPageState extends ConsumerState<CharacterEditorPage> {
   @override
   void initState() {
     super.initState();
-    final defaults = PersonaDefaults.forType(PersonaType.custom);
+    final defaults = PersonaDefaults.forType(PersonaType.custom, null);
     _name = TextEditingController(text: defaults.name);
     _personality = TextEditingController(text: defaults.personality);
     _toneRef = TextEditingController(text: defaults.toneRef);
@@ -76,8 +76,13 @@ class _CharacterEditorPageState extends ConsumerState<CharacterEditorPage> {
     _extendedFields = card.extendedFields;
   }
 
-  void _applyPreset(PersonaType type) {
-    final defaults = PersonaDefaults.forType(type);
+  Future<void> _applyPreset(PersonaType type) async {
+    // Don't silently overwrite edited fields.
+    if (_dirty) {
+      final discard = await _confirmDiscard(context);
+      if (discard != true || !mounted) return;
+    }
+    final defaults = PersonaDefaults.forType(type, context.foundationL10n);
     setState(() {
       _personaType = type;
       _name.text = defaults.name;
@@ -181,7 +186,7 @@ class _CharacterEditorPageState extends ConsumerState<CharacterEditorPage> {
                 goals: _goals,
                 taboos: _taboos,
                 nameError: _nameInvalid ? l10n.editorRequired : null,
-                onChanged: () => setState(() => _dirty = true),
+                onChanged: () => setState(() { _dirty = true; _nameInvalid = false; }),
               ),
               _ExtendedFieldsPreview(fields: _extendedFields),
               _LinkedSettings(characterId: widget.characterId),
@@ -272,3 +277,6 @@ class _LinkedSettings extends StatelessWidget {
     );
   }
 }
+
+
+

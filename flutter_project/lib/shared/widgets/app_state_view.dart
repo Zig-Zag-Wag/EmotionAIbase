@@ -15,6 +15,7 @@ class AppStateView<T> extends StatelessWidget {
     this.emptyMessage,
     this.errorMessage,
     this.onRetry,
+    this.onEmptyAction,
     this.emptyActionLabel,
     super.key,
   });
@@ -24,7 +25,13 @@ class AppStateView<T> extends StatelessWidget {
   final bool Function(T data)? isEmpty;
   final String? emptyMessage;
   final String? errorMessage;
+
+  /// Error-state recovery. This should **re-pull** data (e.g. `ref.invalidate`/
+  /// `refresh`), NOT perform an unrelated action like navigating to create.
   final VoidCallback? onRetry;
+
+  /// Empty-state next step (e.g. create first item). Separate from [onRetry].
+  final VoidCallback? onEmptyAction;
   final String? emptyActionLabel;
 
   @override
@@ -38,9 +45,10 @@ class AppStateView<T> extends StatelessWidget {
       data: (T data) {
         if (isEmpty?.call(data) ?? false) {
           return AppEmptyView(
-            message: emptyMessage ?? context.foundationL10n.fallbackErrorGeneric,
+            // Empty states are not errors; never fall back to "something went wrong".
+            message: emptyMessage ?? context.foundationL10n.fallbackEmptyMessages,
             actionLabel: emptyActionLabel,
-            onAction: onRetry,
+            onAction: onEmptyAction,
           );
         }
         return builder(data);

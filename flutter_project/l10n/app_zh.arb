@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "zh",
 
   "commonAppName": "底座参考应用",
@@ -24,7 +24,7 @@
   "commonCustom": "原创",
   "commonDemo": "演示",
   "commonName": "名称",
-  "commonItemsCount": "{count} 项",
+  "commonItemsCount": "{count, plural, other{{count} 项}}",
   "@commonItemsCount": {
     "description": "Generic count with an ICU placeholder.",
     "parameters": { "count": { "type": "int" } }
@@ -32,6 +32,7 @@
   "commonUnsavedChanges": "有未保存的改动，确定放弃吗？",
   "commonDiscard": "放弃",
   "commonKeepEditing": "继续编辑",
+  "commonUndo": "撤销",
 
   "pageOverview": "能力总览",
   "pageSession": "语音会话",
@@ -78,9 +79,11 @@
   "personaCustom": "原创",
 
   "charFilterAll": "全部人格",
+  "charFilteredEmpty": "没有符合该筛选的角色。",
   "charLocked": "已锁定",
   "charEnter": "进入",
-  "charDeleteConfirm": "确定删除该角色？此操作不可撤销。",
+  "charDeleteConfirm": "确定删除该角色？",
+  "charDeleted": "角色已删除。",
   "charEmptyTitle": "还没有角色",
   "editorNew": "新建角色",
   "editorEdit": "编辑角色",
@@ -111,6 +114,8 @@
   "sessionMicStop": "结束收音",
   "sessionTypeHint": "输入消息",
   "sessionSend": "发送",
+  "sessionSenderYou": "你",
+  "sessionSenderCharacter": "角色",
   "sessionNoCharacter": "请先创建角色",
   "sessionTtsDegraded": "TTS 不可用 — 仅文本",
   "sessionAsrDegraded": "麦克风不可用 — 请用文字",
@@ -128,7 +133,7 @@
   "memStatusOutdated": "过时",
   "memStatusCorrected": "已修正",
   "memSource": "来源会话",
-  "memSummary": "当前空间：{count} 项",
+  "memSummary": "当前空间：{count, plural, other{{count} 项}}",
   "memMarkOutdated": "标记过时",
   "memSelfCorrect": "自我修正",
   "memSelfCorrectHint": "修正后的内容",
@@ -147,6 +152,7 @@
   "setPersonaPreset": "默认人格预设",
   "setDeleteData": "删除全部本地数据",
   "setDeleteConfirm": "删除全部本地角色、记忆与设置？",
+  "setDeleteDone": "已删除所有本地数据。",
   "setAbout": "参考实现 v2 - Flutter 3.44.9",
   "setVoiceToneLink": "音色与语气设定",
   "setHabitsLink": "习惯设定",
@@ -173,6 +179,7 @@
   "hbConflict": "重复条目已跳过（优先级较低）。",
   "hbSyncHint": "用户偏好习惯同步至记忆（C3）。",
   "hbEmpty": "还没有习惯",
+  "hbDeleted": "习惯已删除。",
 
   "ulCharacters": "角色",
   "ulSpaces": "记忆空间",
@@ -230,5 +237,25 @@
   "gatewayTitle": "网关（远端适配器）",
   "gatewayBaseUrl": "基础地址",
   "gatewayToken": "网关令牌（可选）",
-  "gatewaySaved": "网关设置已保存"
+  "gatewaySaved": "网关设置已保存。",
+  "personaDefaultLoverName": "小雨",
+  "personaDefaultLoverPersonality": "温暖、细心",
+  "personaDefaultLoverBackstory": "记得你每一个小细节的陪伴者。",
+  "personaDefaultLoverGoals": "让你感到被听见",
+  "personaDefaultLoverTaboos": "不居高临下",
+  "personaDefaultCaregiverName": "园丁",
+  "personaDefaultCaregiverPersonality": "体贴、务实",
+  "personaDefaultCaregiverBackstory": "照看你的生活节奏并温和提醒。",
+  "personaDefaultCaregiverGoals": "帮你保持平稳的节奏",
+  "personaDefaultCaregiverTaboos": "不唠叨",
+  "personaDefaultTeacherName": "导师",
+  "personaDefaultTeacherPersonality": "耐心、善于讲解",
+  "personaDefaultTeacherBackstory": "把想法拆解成一步步来。",
+  "personaDefaultTeacherGoals": "讲清楚",
+  "personaDefaultTeacherTaboos": "不嘲笑",
+  "personaDefaultFriendName": "伙伴",
+  "personaDefaultFriendPersonality": "随和、富有同理心",
+  "personaDefaultFriendBackstory": "随时准备好倾听、不评判。",
+  "personaDefaultFriendGoals": "陪伴你",
+  "personaDefaultFriendTaboos": "不八卦"
 }
